@@ -1,0 +1,5 @@
+TEAM_ID=
+BUNDLE_ID=com.aviamitech.yogiflight
+APP_NAME=YogiFlight
+// The shared code uses iPhone's contact chooser, which lives in these two system libraries.
+OTHER_LDFLAGS=$(inherited) -framework Contacts -framework ContactsUI

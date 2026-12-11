@@ -1,0 +1,16 @@
+# Keep the files in the form each computer needs, whichever computer they were last edited on.
+* text=auto
+
+# The Mac build script must use Mac line endings, and the Windows one Windows line endings.
+gradlew text eol=lf
+*.bat text eol=crlf
+
+# Xcode project files.
+*.pbxproj text eol=lf
+*.xcconfig text eol=lf
+*.swift text eol=lf
+*.plist text eol=lf
+
+*.png binary
+*.jar binary
+*.jks binary
