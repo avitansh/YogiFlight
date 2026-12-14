@@ -3,6 +3,10 @@
 What changed in each version of YogiFlight, newest first. The version on a phone is shown in
 Settings, under About.
 
+## 0.4.1 (14 December 2026)
+
+- The opening screen shows the version number at the bottom.
+
 ## 0.4.0 (14 December 2026)
 
 A new look for the main page, matching FlightLoop 0.2.0, in brown.

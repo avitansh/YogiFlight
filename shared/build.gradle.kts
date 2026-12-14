@@ -9,7 +9,7 @@ plugins {
     alias(libs.plugins.kotlinxSerialization)
 }
 
-val appVersion = "0.4.0"
+val appVersion = "0.4.1"
 
 // The AirLabs key is built in from local.properties (AIRLABS_API_KEY), else the environment. It never goes in the repo.
 val airLabsKey: String = Properties().apply {
