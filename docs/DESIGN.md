@@ -233,6 +233,7 @@ they name another folder.
 |---|---|---|
 | Stage rules | `logic/Stages.kt` | Which stages to show under a flight, and their state |
 | Card summary | `logic/FlightSummary.kt` | The status badge, delay measure, and actual or planned times |
+| Airline list | `logic/Airlines.kt` | The airlines in the Add flight drop-down, and how an airline and a number make a flight number |
 | Wording | `logic/Messages.kt` | The text of every message, and time formatting |
 | Finding a flight | `logic/FlightMatcher.kt` | Picks the flights for a number and date |
 | Flight data | `api/AirLabs.kt` | AirLabs requests and JSON parsing |

@@ -91,6 +91,8 @@ data class AppState(
     val flights: List<TrackedFlight> = emptyList(),
     /** The kinds of text switched off in Settings; they are not offered under a flight. */
     val off: Set<TextKind> = emptySet(),
+    /** The airline code last chosen in the Add flight box, so the next flight starts on it. Null means "other". */
+    val lastAirline: String? = null,
 ) {
     val activePeople: List<Person> get() = people.filter { it.enabled }
 }

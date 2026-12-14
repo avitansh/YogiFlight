@@ -26,8 +26,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,6 +39,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -69,12 +74,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.aviamitech.yogiflight.AppModel
 import com.aviamitech.yogiflight.LookupResult
+import com.aviamitech.yogiflight.logic.Airline
+import com.aviamitech.yogiflight.logic.Airlines
 import com.aviamitech.yogiflight.logic.BadgeTone
 import com.aviamitech.yogiflight.logic.FlightBadge
 import com.aviamitech.yogiflight.logic.FlightMatcher
@@ -492,11 +501,74 @@ private sealed interface Lookup {
     data class Failed(val message: String) : Lookup
 }
 
+/**
+ * A drop-down of airlines in two steps: "Other airline" and the country headings come first, and choosing a
+ * heading opens that country's airlines, with a Back item. "Other airline" is for any airline not listed,
+ * where the full number is typed.
+ */
+@Composable
+private fun AirlineField(airline: Airline?, onPick: (Airline?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    // The country whose airlines are showing, or null for the first step.
+    var group by remember { mutableStateOf<String?>(null) }
+    fun close() {
+        open = false
+        group = null
+    }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                airline?.label ?: "Other airline (type the full number)",
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Choose airline")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { close() }) {
+            val airlines = Airlines.GROUPS.firstOrNull { it.first == group }?.second
+            if (airlines == null) {
+                DropdownMenuItem(
+                    text = { Text("Other airline (type the full number)") },
+                    onClick = {
+                        onPick(null)
+                        close()
+                    },
+                )
+                for ((name, list) in Airlines.GROUPS) {
+                    DropdownMenuItem(
+                        text = { Text(name) },
+                        trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "${list.size} airlines") },
+                        onClick = { group = name },
+                    )
+                }
+            } else {
+                DropdownMenuItem(
+                    text = { Text(group.orEmpty(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") },
+                    onClick = { group = null },
+                )
+                for (option in airlines) {
+                    DropdownMenuItem(
+                        text = { Text(option.label) },
+                        onClick = {
+                            onPick(option)
+                            close()
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddFlightDialog(model: AppModel, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var ident by rememberSaveable { mutableStateOf("") }
+    // The airline starts as the one used last time; null is "Other airline", where the full number is typed.
+    var airlineCode by rememberSaveable { mutableStateOf(model.state.value.lastAirline) }
     var origin by rememberSaveable { mutableStateOf("") }
     var dateText by rememberSaveable {
         mutableStateOf(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString())
@@ -505,11 +577,13 @@ private fun AddFlightDialog(model: AppModel, onDismiss: () -> Unit) {
     var showPicker by remember { mutableStateOf(false) }
 
     val date = LocalDate.parse(dateText)
-    val cleanIdent = FlightMatcher.normaliseIdent(ident)
+    val airline = Airlines.byCode(airlineCode)
+    val cleanIdent = FlightMatcher.normaliseIdent(Airlines.flightNumber(airline, ident))
     val cleanOrigin = origin.trim().uppercase().ifEmpty { null }
 
     fun save(snapshot: FlightSnapshot?, from: String? = cleanOrigin) {
         model.addFlight(cleanIdent, date, from, snapshot)
+        model.setLastAirline(airlineCode)
         onDismiss()
     }
 
@@ -537,16 +611,28 @@ private fun AddFlightDialog(model: AppModel, onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                AirlineField(
+                    airline = airline,
+                    onPick = {
+                        airlineCode = it?.code
+                        lookup = Lookup.Idle
+                    },
+                )
                 OutlinedTextField(
                     value = ident,
                     onValueChange = {
                         ident = it
                         lookup = Lookup.Idle
                     },
-                    label = { Text("Flight number") },
-                    placeholder = { Text("UA123") },
+                    label = { Text(if (airline != null) "Flight number" else "Full flight number") },
+                    placeholder = { Text(if (airline != null) "1006" else "UA123") },
+                    supportingText = airline?.let { { Text(if (cleanIdent.length > it.code.length) "Looks up $cleanIdent" else "Just the number, such as 1006") } },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                    keyboardOptions = if (airline != null) {
+                        KeyboardOptions(keyboardType = KeyboardType.Number)
+                    } else {
+                        KeyboardOptions(capitalization = KeyboardCapitalization.Characters)
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {

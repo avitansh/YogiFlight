@@ -3,6 +3,13 @@
 What changed in each version of YogiFlight, newest first. The version on a phone is shown in
 Settings, under About.
 
+## 0.5.0 (14 December 2026)
+
+- Add flight now has an Airline drop-down, as in FlightLoop, so only the number has to be typed:
+  pick Delta, type 1006, and it looks up DL1006. The list opens by country (United States, India
+  and Other countries); "Other airline" is first, for any airline not on it, and there the full
+  number is typed as before. The airline last used is chosen again the next time.
+
 ## 0.4.1 (14 December 2026)
 
 - The opening screen shows the version number at the bottom.

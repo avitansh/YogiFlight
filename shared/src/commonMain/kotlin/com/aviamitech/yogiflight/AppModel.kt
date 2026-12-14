@@ -83,6 +83,9 @@ class AppModel(
         }
     }
 
+    /** Remembers the airline chosen when a flight was added, so the next one starts on it. */
+    fun setLastAirline(code: String?) = update { it.copy(lastAirline = code) }
+
     fun setPersonEnabled(id: String, enabled: Boolean) =
         update { state -> state.copy(people = state.people.map { if (it.id == id) it.copy(enabled = enabled) else it }) }
 

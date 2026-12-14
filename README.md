@@ -12,7 +12,8 @@ app shares the same screens and rules, but has not been built or run yet; see
 
 1. In Settings, add the people who should get the texts: choose them from your contacts or type
    a name and number. Each person has a switch to leave them out for a while.
-2. Add a flight by its number and date.
+2. Add a flight: choose the airline from the list and type just the number (Delta and 1006 looks
+   up DL1006), or choose "Other airline" and type the full number. Choose the date too.
 3. The flight card shows the flight like a boarding pass: the two airports with their times and
    gates, a badge (On time, Delayed, In the air, Landed and so on), and a line of dots for the
    stages: Flight, At gate, Boarded, Departed, Landed, Left airport. A solid dot with a tick is
