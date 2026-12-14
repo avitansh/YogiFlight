@@ -72,6 +72,41 @@ the same key as FlightLoop's and is not committed). Then:
 gradlew.bat :androidApp:assembleRelease  # androidApp/build/outputs/apk/release/androidApp-release.apk
 ```
 
+Raise `versionCode` by one for every release (a phone refuses an update whose `versionCode` is
+not higher), set the version in both files named under "How it works" above, and add the change
+to [CHANGELOG.md](CHANGELOG.md).
+
+## Load it onto an Android phone
+
+Either over a USB cable from the PC, or by sending the APK file to the phone.
+
+### Over USB
+
+1. On the phone, turn on Developer options (Settings, About phone, Software information, then tap
+   "Build number" seven times). In Developer options, turn on **USB debugging**. On Samsung
+   phones, also turn off Auto Blocker (Settings, Security and privacy), which blocks USB
+   debugging.
+2. Connect the phone, unlock it, and choose **File transfer** in the USB notification. Accept
+   "Allow USB debugging?" and tick "Always allow".
+3. In a terminal, from the project folder, check that the phone is listed, then install:
+
+```
+%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe devices
+%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe install -r androidApp\build\outputs\apk\release\androidApp-release.apk
+```
+
+`-r` replaces the installed copy and keeps its people and flights. If `devices` shows nothing,
+unplug and reconnect, try another USB port or cable (some cables only charge), and check the two
+phone settings above. If the install says the signatures do not match, the phone has a build
+signed with a different key (for example a debug build): uninstall YogiFlight on the phone first,
+which loses its saved data.
+
+### By file
+
+Send `androidApp-release.apk` to the phone (Dropbox, email, a cable copy) and open it there.
+Allow installs from that source when asked. An APK installed this way is updated the same way, as
+long as it is signed with the same key.
+
 ## Build for iPhone (on a Mac)
 
 The iPhone app can only be built on a Mac. It uses this same folder; nothing is rewritten.
