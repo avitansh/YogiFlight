@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same light brown as the opening screen, so there is no white flash while the app starts. -->
-    <color name="splash_background">#D2B48C</color>
+    <!-- The page colour, so there is no flash of another colour while the app starts. Keep in step with AppBackground. -->
+    <color name="splash_background">#E6D3B8</color>
     <!-- The black of the Aviamitech logo, behind the dog on the app icon. -->
     <color name="ic_launcher_background">#010101</color>
 

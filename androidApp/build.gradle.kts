@@ -30,8 +30,8 @@ android {
         applicationId = "com.aviamitech.yogiflight"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 4
-        versionName = "0.3.1"
+        versionCode = 5
+        versionName = "0.4.0"
     }
     packaging {
         resources {

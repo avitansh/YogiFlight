@@ -126,20 +126,27 @@ flowchart TD
     linkStyle default stroke:#1f6feb,stroke-width:2.5px
 ```
 
-Under each flight is a row of stages. Each is in one of three states:
+Under each flight is a line of dots for the journey, and a button for every text that is ready.
+Each stage is in one of three states:
 
 | Looks like | Meaning |
 |---|---|
-| Filled in | Its text is ready. Tap it to send. |
-| Outlined | Not yet. It is shown so the traveller knows it is coming. |
-| Grey with a tick | Sent. |
+| Solid dot with a tick | Sent. |
+| Ringed dot, and a button under "Tap to send:" | Its text is ready. Tap the button to send. |
+| Plain dot | Not yet. It is shown so the traveller knows it is coming. |
+
+The card also shows the flight's state in a coloured badge (On time, Delayed 40 min, Early, Left
+the gate, In the air, Landed, Arrived or Cancelled), and the two airports like a boarding pass.
+Actual times replace the planned ones as they become known, and a moved departure also shows
+"was 2:30 PM".
 
 Notes:
 
-- "Delay", "Gate" and "Cancelled" appear only when there is news. A delay or gate change can be
-  offered again if the flight changes again.
-- A delay or gate change is measured against what the family was last told. With "Flight
-  details" switched off, it is measured against the schedule.
+- The dots show only the six stages along the journey. "Delay", "Gate" and "Cancelled" appear only
+  as buttons, and only when there is news.
+- A delay or gate change is measured against what the family was last told, and can be offered
+  again if the flight changes again. With "Flight details" switched off, it is measured against
+  the schedule.
 - A delay text names the gate, so a gate change at the same moment gets no text of its own.
 - Sending "Boarded" also ticks off "At the gate", and sending "Landed" ticks off "Departed".
 - A "Departed" that was never sent is dropped once the flight has landed: it is old news.
@@ -211,8 +218,11 @@ flight the same way. The one difference is the end of the first text: FlightLoop
 ## The look
 
 The colours are one fixed brown set, the same on every phone, with a darker version for phones
-in dark mode. The app starts with a light brown opening screen that shows for three seconds or
-until tapped. The icon is the dog from the Aviamitech logo.
+in dark mode. One light brown page colour fills the main page, Settings and the opening screen,
+right to the edges of the screen. A flight's card is the same colour with a thin outline. The app
+starts with the opening screen, which shows the Aviamitech logo for three seconds or until
+tapped. The icon is the dog from the Aviamitech logo. The look follows FlightLoop's, in brown
+instead of blue.
 
 ## Where the code lives
 
@@ -222,16 +232,17 @@ they name another folder.
 | Part | File | Role |
 |---|---|---|
 | Stage rules | `logic/Stages.kt` | Which stages to show under a flight, and their state |
+| Card summary | `logic/FlightSummary.kt` | The status badge, delay measure, and actual or planned times |
 | Wording | `logic/Messages.kt` | The text of every message, and time formatting |
 | Finding a flight | `logic/FlightMatcher.kt` | Picks the flights for a number and date |
 | Flight data | `api/AirLabs.kt` | AirLabs requests and JSON parsing |
 | Data shapes | `model/Models.kt` | Flight, person, what has been sent, saved state |
 | App model | `AppModel.kt` | Holds the state, saves it, runs lookups and checks |
 | Start of the app | `App.kt` | Chooses between opening screen, main page and Settings |
-| Main page | `ui/HomeScreen.kt` | Flight cards, stages, the send and add-flight dialogs |
+| Main page | `ui/HomeScreen.kt` | The flight card (badge, route, dots, buttons), and the send and add-flight dialogs |
 | Settings | `ui/SettingsScreen.kt` | People, the "What to text" switches, About |
-| Opening screen | `ui/SplashScreen.kt` | The light brown screen shown at start |
-| Colours and fixed wording | `ui/Theme.kt` | The brown colour set and the credit lines |
+| Opening screen | `ui/SplashScreen.kt` | The logo screen shown at start |
+| Colours and fixed wording | `ui/Theme.kt` | The brown colour set, the page colour and the credit lines |
 | Per-phone jobs | `Platform.kt`, `ContactPicker.kt` | What each phone must supply |
 | Android glue | `androidMain/.../AndroidPlatform.kt`, `ContactPicker.android.kt` | Android's way of doing those jobs |
 | iPhone glue | `iosMain/.../IosPlatform.kt`, `ContactPicker.ios.kt`, `MainViewController.kt` | iPhone's way of doing those jobs |

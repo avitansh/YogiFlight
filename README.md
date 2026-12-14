@@ -13,11 +13,12 @@ app shares the same screens and rules, but has not been built or run yet; see
 1. In Settings, add the people who should get the texts: choose them from your contacts or type
    a name and number. Each person has a switch to leave them out for a while.
 2. Add a flight by its number and date.
-3. The flight card shows the stages: Flight, At gate, Boarded, Departed, Landed, Left airport.
-   A filled-in brown stage is ready to send, an outlined one comes later, a grey one with a tick
-   is done.
-4. Tap a ready stage. YogiFlight shows the text, then opens your messaging app with the text and
-   the people filled in. You tap Send there.
+3. The flight card shows the flight like a boarding pass: the two airports with their times and
+   gates, a badge (On time, Delayed, In the air, Landed and so on), and a line of dots for the
+   stages: Flight, At gate, Boarded, Departed, Landed, Left airport. A solid dot with a tick is
+   sent, a ringed dot is ready to send, and a plain dot comes later.
+4. Tap a button under "Tap to send:". YogiFlight shows the text, then opens your messaging app with
+   the text and the people filled in. You tap Send there.
 5. Back in YogiFlight, confirm that you sent it and the stage is ticked off.
 
 Under "What to text" in Settings, each kind of text has a switch: flight details, delays, gate
@@ -25,7 +26,13 @@ changes, cancellations, at the gate, boarded, departed, landed and left the airp
 is switched off is no longer offered under a flight.
 
 Flight details refresh when you open the app or tap Refresh. Nothing runs in the background, and
-the app never asks you to allow anything (no SMS, location or contacts access).
+the app never asks you to allow anything (no SMS, location or contacts access). The app opens on
+a short screen with the Aviamitech logo (about three seconds, or tap to skip). The main page,
+Settings and that screen share one light brown colour.
+
+What changed in each version is listed in [CHANGELOG.md](CHANGELOG.md). The version number is set
+in two files that must be changed together: `appVersion` in `shared/build.gradle.kts` (shown in
+About) and `versionName` and `versionCode` in `androidApp/build.gradle.kts`.
 
 The app is built with Kotlin Multiplatform and Compose Multiplatform. [docs/DESIGN.md](docs/DESIGN.md)
 describes the framework, has flow charts of how a flight and a text move through the app, and

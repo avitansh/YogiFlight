@@ -16,8 +16,8 @@ const val DEDICATION =
 
 const val SPLASH_CREDIT = "This app is designed and developed by Yogi and team and published by Aviamitech."
 
-/** The opening screen is light brown whatever the phone's light or dark setting. */
-val SplashBackground = Color(0xFFD2B48C)
+/** The page colour of the whole app in light mode: main page, Settings and the opening screen. */
+val AppBackground = Color(0xFFE6D3B8)
 val SplashText = Color(0xFF3E2723)
 val SplashBar = Color(0xFF6F4E37)
 
@@ -31,19 +31,19 @@ private val LightColors = lightColorScheme(
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFE6CBB3),
     onSecondaryContainer = Color(0xFF2B160A),
-    background = Color(0xFFF1E3D3),
+    background = AppBackground,
     onBackground = Color(0xFF211A15),
-    surface = Color(0xFFF1E3D3),
+    surface = AppBackground,
     onSurface = Color(0xFF211A15),
-    surfaceVariant = Color(0xFFE3D3C4),
+    surfaceVariant = Color(0xFFD6C2A6),
     onSurfaceVariant = Color(0xFF50443B),
     outline = Color(0xFF76685D),
-    outlineVariant = Color(0xFFCFBEAF),
+    outlineVariant = Color(0xFFBFA687),
     surfaceContainerLowest = Color(0xFFFFF8F1),
     surfaceContainerLow = Color(0xFFF6EADD),
     surfaceContainer = Color(0xFFF4E7D9),
     surfaceContainerHigh = Color(0xFFF7ECE0),
-    surfaceContainerHighest = Color(0xFFE2D2C1),
+    surfaceContainerHighest = Color(0xFFD3BFA4),
 )
 
 private val DarkColors = darkColorScheme(
