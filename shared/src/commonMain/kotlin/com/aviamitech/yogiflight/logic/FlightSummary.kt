@@ -2,6 +2,7 @@ package com.aviamitech.yogiflight.logic
 
 import com.aviamitech.yogiflight.model.FlightSnapshot
 import com.aviamitech.yogiflight.model.Progress
+import com.aviamitech.yogiflight.model.TrackedFlight
 import kotlin.math.abs
 
 enum class BadgeTone { GOOD, WARN, BAD, QUIET }
@@ -25,6 +26,20 @@ object FlightSummary {
                 late <= -Stages.DELAY_THRESHOLD_MS -> FlightBadge("Early ${duration(-late)}", BadgeTone.WARN)
                 else -> FlightBadge("On time", BadgeTone.GOOD)
             }
+        }
+    }
+
+    /** A friendly line for the card, shown in the app only (never texted). Null when the flight is cancelled. */
+    fun greeting(flight: TrackedFlight): String? {
+        val s = flight.snapshot ?: return "Have a safe trip!"
+        return when {
+            s.cancelled -> null
+            s.progress >= Progress.LANDED -> {
+                val city = s.destination.city?.trim()?.takeIf { it.isNotEmpty() }
+                (city?.let { "Welcome to $it! " } ?: "Welcome! ") + "Hope you enjoyed the trip."
+            }
+            s.progress >= Progress.LEFT_GATE -> "Have a safe flight!"
+            else -> "Have a safe trip!"
         }
     }
 

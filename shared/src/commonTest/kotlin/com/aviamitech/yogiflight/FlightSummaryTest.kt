@@ -3,6 +3,8 @@ package com.aviamitech.yogiflight
 import com.aviamitech.yogiflight.logic.BadgeTone
 import com.aviamitech.yogiflight.logic.FlightBadge
 import com.aviamitech.yogiflight.logic.FlightSummary
+import com.aviamitech.yogiflight.model.FlightSnapshot
+import com.aviamitech.yogiflight.model.TrackedFlight
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -39,6 +41,24 @@ class FlightSummaryTest {
         assertEquals("On time", FlightSummary.badge(mixed).label)
         assertFalse(FlightSummary.departureMoved(mixed))
         assertFalse(FlightSummary.departureMoved(takeOffOnly.copy(actualOff = DEPARTURE + 55 * MINUTE)), "once it has left, the schedule is history")
+    }
+
+    @Test
+    fun theCardGreetsTheTravellerAtEachStage() {
+        val s = sampleFlight()
+        fun flight(snapshot: FlightSnapshot?) = TrackedFlight(id = "f", ident = "UA123", date = "2026-12-07", snapshot = snapshot)
+
+        assertEquals("Have a safe trip!", FlightSummary.greeting(flight(null)))
+        assertEquals("Have a safe trip!", FlightSummary.greeting(flight(s)))
+        assertEquals("Have a safe flight!", FlightSummary.greeting(flight(s.copy(actualOut = DEPARTURE))))
+        assertEquals("Have a safe flight!", FlightSummary.greeting(flight(s.copy(actualOff = DEPARTURE + 20 * MINUTE))))
+        val landed = s.copy(actualOff = DEPARTURE + 20 * MINUTE, actualOn = ARRIVAL - 10 * MINUTE)
+        assertEquals("Welcome to San Francisco! Hope you enjoyed the trip.", FlightSummary.greeting(flight(landed)))
+        assertEquals(
+            "Welcome! Hope you enjoyed the trip.",
+            FlightSummary.greeting(flight(landed.copy(destination = landed.destination.copy(city = null)))),
+        )
+        assertEquals(null, FlightSummary.greeting(flight(s.copy(cancelled = true))))
     }
 
     @Test

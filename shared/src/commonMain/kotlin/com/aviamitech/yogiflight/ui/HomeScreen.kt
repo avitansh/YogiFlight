@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -155,18 +154,6 @@ fun HomeScreen(model: AppModel, state: AppState, onOpenSettings: () -> Unit) {
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         },
-        bottomBar = {
-            Text(
-                DEDICATION,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-                textAlign = TextAlign.Center,
-            )
-        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -292,6 +279,9 @@ private fun FlightCard(
                 )
             }
             flight.lastError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.error) }
+            FlightSummary.greeting(flight)?.let {
+                Text(it, style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+            }
             val journey = stages.filter { it.kind in FlightSummary.JOURNEY }
             if (journey.isNotEmpty()) ProgressLine(journey, container)
             val ready = stages.filter { it.state == StageState.READY }
@@ -535,6 +525,16 @@ private fun AirlineField(airline: Airline?, onPick: (Airline?) -> Unit) {
                         close()
                     },
                 )
+                for (option in Airlines.POPULAR) {
+                    DropdownMenuItem(
+                        text = { Text(option.label) },
+                        onClick = {
+                            onPick(option)
+                            close()
+                        },
+                    )
+                }
+                HorizontalDivider()
                 for ((name, list) in Airlines.GROUPS) {
                     DropdownMenuItem(
                         text = { Text(name) },

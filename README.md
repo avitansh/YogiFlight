@@ -13,9 +13,12 @@ app shares the same screens and rules, but has not been built or run yet; see
 1. In Settings, add the people who should get the texts: choose them from your contacts or type
    a name and number. Each person has a switch to leave them out for a while.
 2. Add a flight: choose the airline from the list and type just the number (Delta and 1006 looks
-   up DL1006), or choose "Other airline" and type the full number. Choose the date too.
+   up DL1006), or choose "Other airline" and type the full number. The list starts with United,
+   American, Delta and Southwest, then opens by country. Choose the date too.
 3. The flight card shows the flight like a boarding pass: the two airports with their times and
-   gates, a badge (On time, Delayed, In the air, Landed and so on), and a line of dots for the
+   gates, a badge (On time, Delayed, In the air, Landed and so on), a greeting ("Have a safe trip!",
+   then "Have a safe flight!" after departure and a welcome after landing; shown in the app only),
+   and a line of dots for the
    stages: Flight, At gate, Boarded, Departed, Landed, Left airport. A solid dot with a tick is
    sent, a ringed dot is ready to send, and a plain dot comes later.
 4. Tap a button under "Tap to send:". YogiFlight shows the text, then opens your messaging app with
