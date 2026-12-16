@@ -3,6 +3,14 @@
 What changed in each version of YogiFlight, newest first. The version on a phone is shown in
 Settings, under About.
 
+## 0.7.0 (16 December 2026)
+
+- "Find in my calendar" in Add flight lists the flights in the phone's calendar that are not added
+  yet, such as the "Flight to Denver (UA 486)" events Gmail adds from booking emails. Tapping one
+  fills in the airline, number, airport and date and looks the flight up. It asks for the
+  Calendar permission the first time, and only reads events whose title starts "Flight to".
+  Android only for now: on iPhone the button says the calendar is not available.
+
 ## 0.6.0 (15 December 2026)
 
 - Each flight's card shows a short greeting: "Have a safe trip!" once the flight is added, "Have a

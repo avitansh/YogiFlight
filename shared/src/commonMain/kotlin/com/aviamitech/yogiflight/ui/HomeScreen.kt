@@ -84,6 +84,8 @@ import com.aviamitech.yogiflight.LookupResult
 import com.aviamitech.yogiflight.logic.Airline
 import com.aviamitech.yogiflight.logic.Airlines
 import com.aviamitech.yogiflight.logic.BadgeTone
+import com.aviamitech.yogiflight.logic.CalendarFlight
+import com.aviamitech.yogiflight.logic.CalendarFlights
 import com.aviamitech.yogiflight.logic.FlightBadge
 import com.aviamitech.yogiflight.logic.FlightMatcher
 import com.aviamitech.yogiflight.logic.FlightSummary
@@ -94,6 +96,7 @@ import com.aviamitech.yogiflight.model.AppState
 import com.aviamitech.yogiflight.model.FlightSnapshot
 import com.aviamitech.yogiflight.model.Progress
 import com.aviamitech.yogiflight.model.TrackedFlight
+import com.aviamitech.yogiflight.rememberCalendarReader
 import com.aviamitech.yogiflight.resources.Res
 import com.aviamitech.yogiflight.resources.ic_flight
 import kotlinx.coroutines.launch
@@ -575,11 +578,44 @@ private fun AddFlightDialog(model: AppModel, onDismiss: () -> Unit) {
     }
     var lookup by remember { mutableStateOf<Lookup>(Lookup.Idle) }
     var showPicker by remember { mutableStateOf(false) }
+    var calendarFlights by remember { mutableStateOf<List<CalendarFlight>?>(null) }
+    var calendarNote by remember { mutableStateOf<String?>(null) }
 
     val date = LocalDate.parse(dateText)
     val airline = Airlines.byCode(airlineCode)
     val cleanIdent = FlightMatcher.normaliseIdent(Airlines.flightNumber(airline, ident))
     val cleanOrigin = origin.trim().uppercase().ifEmpty { null }
+
+    fun startLookup(flightNumber: String, on: LocalDate, from: String?) {
+        lookup = Lookup.Loading
+        scope.launch {
+            lookup = try {
+                Lookup.Done(model.find(flightNumber, on, from))
+            } catch (e: Exception) {
+                Lookup.Failed(e.message?.takeIf { it.isNotBlank() } ?: "Could not reach AirLabs.")
+            }
+        }
+    }
+
+    val readCalendar = rememberCalendarReader { found ->
+        if (found == null) {
+            calendarNote = "Calendar access was not allowed."
+        } else {
+            calendarNote = null
+            calendarFlights = CalendarFlights.untracked(found, model.state.value.flights)
+        }
+    }
+
+    // Fills the form from a calendar flight and looks it up straight away.
+    fun useCalendarFlight(flight: CalendarFlight) {
+        val known = Airlines.byCode(flight.airline)
+        airlineCode = known?.code
+        ident = if (known != null) flight.number else flight.airline + flight.number
+        origin = flight.origin.orEmpty()
+        dateText = flight.date().toString()
+        calendarFlights = null
+        startLookup(flight.ident, flight.date(), flight.origin)
+    }
 
     fun save(snapshot: FlightSnapshot?, from: String? = cleanOrigin) {
         model.addFlight(cleanIdent, date, from, snapshot)
@@ -611,6 +647,11 @@ private fun AddFlightDialog(model: AppModel, onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                OutlinedButton(
+                    onClick = { if (!readCalendar()) calendarNote = "The calendar is not available on this phone." },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Find in my calendar") }
+                calendarNote?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 AirlineField(
                     airline = airline,
                     onPick = {
@@ -689,20 +730,46 @@ private fun AddFlightDialog(model: AppModel, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(
                 enabled = cleanIdent.length >= 3 && model.hasKey && lookup != Lookup.Loading,
-                onClick = {
-                    lookup = Lookup.Loading
-                    scope.launch {
-                        lookup = try {
-                            Lookup.Done(model.find(cleanIdent, date, cleanOrigin))
-                        } catch (e: Exception) {
-                            Lookup.Failed(e.message?.takeIf { it.isNotBlank() } ?: "Could not reach AirLabs.")
-                        }
-                    }
-                },
+                onClick = { startLookup(cleanIdent, date, cleanOrigin) },
             ) { Text("Find flight") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+
+    calendarFlights?.let { list ->
+        AlertDialog(
+            onDismissRequest = { calendarFlights = null },
+            title = { Text("Flights in your calendar") },
+            text = {
+                if (list.isEmpty()) {
+                    Text("No flights that are not already added were found in the next four months. Gmail adds flights to the calendar from booking emails.")
+                } else {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        for (flight in list) {
+                            OutlinedCard(onClick = { useCalendarFlight(flight) }, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text("${flight.airline} ${flight.number}", style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        "${flight.originCity ?: flight.origin ?: "From ?"} to ${flight.destination}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                    Text(
+                                        flight.date().format(CARD_DATE),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { calendarFlights = null }) { Text("Close") } },
+        )
+    }
 
     if (showPicker) {
         val pickerState = rememberDatePickerState(
