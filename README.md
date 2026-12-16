@@ -14,8 +14,9 @@ app shares the same screens and rules, but has not been built or run yet; see
    a name and number. Each person has a switch to leave them out for a while.
 2. Add a flight: choose the airline from the list and type just the number (Delta and 1006 looks
    up DL1006), or choose "Other airline" and type the full number. The list starts with United,
-   American, Delta and Southwest, then opens by country. Choose the date too. Or tap "Find in my
-   calendar" to pick from the flights in the phone's calendar (Gmail adds them from booking emails as
+   American, Delta and Southwest, then opens by country. Choose the date too. Or tap "From
+   calendar" on the main page (or "Find in my calendar" inside Add flight) to pick from the flights
+   in the phone's calendar (Gmail adds them from booking emails as
    "Flight to Denver (UA 486)"); the first time, allow the Calendar permission. Android only for now.
 3. The flight card shows the flight like a boarding pass: the two airports with their times and
    gates, a badge (On time, Delayed, In the air, Landed and so on), a greeting ("Have a safe trip!",
