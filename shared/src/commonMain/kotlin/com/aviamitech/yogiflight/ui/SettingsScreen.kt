@@ -170,7 +170,7 @@ fun SettingsScreen(model: AppModel, state: AppState, onBack: () -> Unit) {
 
 /** The switches under "What to text", in the order the texts happen. */
 private val TEXT_KINDS = listOf(
-    TextKind.FLIGHT to "Flight details",
+    TextKind.FLIGHT to "Flight details, 2 hours before departure",
     TextKind.DELAY to "Delays of 15 minutes or more",
     TextKind.GATE to "Gate assignments and changes",
     TextKind.CANCELLED to "Cancellations",

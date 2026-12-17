@@ -19,18 +19,34 @@ data class Stage(val kind: TextKind, val label: String, val state: StageState, v
 object Stages {
     const val DELAY_THRESHOLD_MS = 15 * 60_000L
 
-    /** [off] holds the kinds switched off in Settings, which are left out. */
-    fun of(s: FlightSnapshot, told: Told, messages: Messages, off: Set<TextKind> = emptySet()): List<Stage> =
-        all(s, told, messages, off).filter { it.kind !in off }
+    /** The flight-details text is offered this close to departure, so it carries the times as they stand on the day. */
+    const val FLIGHT_LEAD_MS = 2 * 60 * 60_000L
 
-    private fun all(s: FlightSnapshot, told: Told, messages: Messages, off: Set<TextKind>): List<Stage> {
+    /**
+     * [off] holds the kinds switched off in Settings, which are left out. With [now] given, the flight
+     * text is shown as LATER until [FLIGHT_LEAD_MS] before departure; without it, it is always ready.
+     */
+    fun of(s: FlightSnapshot, told: Told, messages: Messages, off: Set<TextKind> = emptySet(), now: Long? = null): List<Stage> =
+        all(s, told, messages, off, now).filter { it.kind !in off }
+
+    /** Held back while the flight is far off. A cancellation or a flight already under way is never held. */
+    private fun holdingFlightText(s: FlightSnapshot, now: Long?): Boolean {
+        val departure = s.plannedDeparture ?: return false
+        return now != null && !s.cancelled && s.progress == Progress.NONE && departure - now > FLIGHT_LEAD_MS
+    }
+
+    private fun all(s: FlightSnapshot, told: Told, messages: Messages, off: Set<TextKind>, now: Long?): List<Stage> {
         fun sent(kind: TextKind) = kind in told.kinds
         fun done(kind: TextKind, label: String) = Stage(kind, label, StageState.SENT)
         fun ready(kind: TextKind, label: String, text: String) = Stage(kind, label, StageState.READY, text)
         fun later(kind: TextKind, label: String) = Stage(kind, label, StageState.LATER)
 
         val stages = mutableListOf<Stage>()
-        stages += if (sent(TextKind.FLIGHT)) done(TextKind.FLIGHT, "Flight") else ready(TextKind.FLIGHT, "Flight", messages.flight(s))
+        stages += when {
+            sent(TextKind.FLIGHT) -> done(TextKind.FLIGHT, "Flight")
+            holdingFlightText(s, now) -> later(TextKind.FLIGHT, "Flight")
+            else -> ready(TextKind.FLIGHT, "Flight", messages.flight(s))
+        }
         // With the flight text switched off, the family is taken to know the flight as it was scheduled.
         val flightKnown = sent(TextKind.FLIGHT) || TextKind.FLIGHT in off
 

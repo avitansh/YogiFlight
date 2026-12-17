@@ -128,7 +128,7 @@ class AppModel(
 
     /** The stages to show under a flight, or none while it is not listed yet. */
     fun stages(flight: TrackedFlight): List<Stage> =
-        flight.snapshot?.let { Stages.of(it, flight.told, messages, _state.value.off) }.orEmpty()
+        flight.snapshot?.let { Stages.of(it, flight.told, messages, _state.value.off, now()) }.orEmpty()
 
     /** Switches a kind of text on or off for every flight. */
     fun setKindEnabled(kind: TextKind, enabled: Boolean) =

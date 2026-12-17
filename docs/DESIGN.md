@@ -97,7 +97,8 @@ flowchart TD
     add["Add flight<br/>number, date, optional airport code"] --> listed{"Listed by AirLabs yet?<br/>about 10 hours ahead"}
     listed -- "No" --> saved["Saved for later<br/>looked up again when the app is opened"]
     saved --> listed
-    listed -- "Yes" --> details(["Text: Flight details<br/>ready at once"])
+    listed -- "Yes" --> wait["Flight details wait until<br/>2 hours before departure"]
+    wait --> details(["Text: Flight details<br/>ready from then on"])
     details --> before
 
     subgraph before["Before departure"]
@@ -151,6 +152,9 @@ Notes:
 - Sending "Boarded" also ticks off "At the gate", and sending "Landed" ticks off "Departed".
 - A "Departed" that was never sent is dropped once the flight has landed: it is old news.
 - A flight added while it is already in the air has that said in its "Flight details" text.
+- "Flight details" is shown as coming later until 2 hours before departure, so it carries the
+  times as they stand on the day, as in FlightLoop. A cancellation, or a flight already under way,
+  is offered at once. The stage turns ready the next time the screen is refreshed after that.
 - The app cannot tell when the traveller reaches the gate, boards or leaves the airport, so
   those three are ready whenever the traveller wants them. YogiFlight does not use location.
 - AirLabs does not flag diversions, so there is no "diverted" text.

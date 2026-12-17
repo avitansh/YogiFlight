@@ -87,6 +87,21 @@ class StagesTest {
     }
 
     @Test
+    fun theFlightTextWaitsUntilTwoHoursBeforeDepartureButABadNewsOrAirborneFlightIsNotHeld() {
+        val s = sampleFlight()
+        fun flightStage(snapshot: FlightSnapshot, now: Long) = Stages.of(snapshot, Told(), messages, now = now).first()
+
+        assertEquals(StageState.LATER, flightStage(s, DEPARTURE - 5 * HOUR).state)
+        assertNull(flightStage(s, DEPARTURE - 5 * HOUR).text)
+        assertEquals(StageState.READY, flightStage(s, DEPARTURE - 2 * HOUR).state)
+        assertEquals(StageState.READY, flightStage(s.copy(cancelled = true), DEPARTURE - 5 * HOUR).state)
+        assertEquals(StageState.READY, flightStage(s.copy(actualOut = DEPARTURE), DEPARTURE - 5 * HOUR).state)
+        // Changes are only offered once the family has the details, so none appear while it is held.
+        val held = Stages.of(s.copy(estimatedOut = DEPARTURE + 90 * MINUTE), Told(), messages, now = DEPARTURE - 9 * HOUR)
+        assertTrue(held.none { it.kind == TextKind.DELAY || it.kind == TextKind.GATE })
+    }
+
+    @Test
     fun eachStageTurnsReadyAsTheFlightMovesOnAndGreyOnceSent() {
         val s = sampleFlight()
         var told = send(Told(), TextKind.FLIGHT, s)

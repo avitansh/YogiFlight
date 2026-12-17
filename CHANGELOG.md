@@ -3,6 +3,17 @@
 What changed in each version of YogiFlight, newest first. The version on a phone is shown in
 Settings, under About.
 
+## 0.8.0 (17 December 2026)
+
+Brings over what FlightLoop 0.5.0 and 0.5.1 changed, as far as it applies to an app where you tap
+to send. The rest of 0.5.1 (one text when already at the airport, connections waiting for the first
+flight to land, faster landing checks, shorter group-text timeout) is about FlightLoop sending
+texts by itself in the background, which YogiFlight does not do.
+
+- "Flight details" is now shown as coming later until about 2 hours before departure, so the text
+  carries the times as they stand on the day. A cancelled flight, or one already under way, can be
+  texted at once. The switch in Settings is now "Flight details, 2 hours before departure".
+
 ## 0.7.2 (16 December 2026)
 
 - "From calendar" and "Add flight" now sit side by side, in the same colour.

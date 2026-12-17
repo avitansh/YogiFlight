@@ -30,7 +30,8 @@ app shares the same screens and rules, but has not been built or run yet; see
 
 Under "What to text" in Settings, each kind of text has a switch: flight details, delays, gate
 changes, cancellations, at the gate, boarded, departed, landed and left the airport. A kind that
-is switched off is no longer offered under a flight.
+is switched off is no longer offered under a flight. The flight details are offered about 2 hours
+before departure (at once for a cancelled flight or one already under way).
 
 Flight details refresh when you open the app or tap Refresh. Nothing runs in the background, and
 the app never asks you to allow anything (no SMS, location or contacts access). The app opens on
