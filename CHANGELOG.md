@@ -3,6 +3,8 @@
 What changed in each version of YogiFlight, newest first. The version on a phone is shown in
 Settings, under About.
 
+YogiFlight is up to date with FlightLoop 0.5.1 (as of YogiFlight 0.8.0).
+
 ## 0.8.0 (17 December 2026)
 
 Brings over what FlightLoop 0.5.0 and 0.5.1 changed, as far as it applies to an app where you tap
